@@ -1,0 +1,20 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #F6F1E7;
+  color: #1B1830;
+}
+
+::selection {
+  background-color: #FFB454;
+  color: #1B1830;
+}
+
+:focus-visible {
+  outline: 2px solid #FFB454;
+  outline-offset: 2px;
+}

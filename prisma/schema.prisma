@@ -1,0 +1,89 @@
+// Prisma schema for AI Interview Coach
+// Dev DB is SQLite for zero-setup local running.
+// For production, switch provider to "postgresql" and point DATABASE_URL at your DB.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  createdAt     DateTime  @default(now())
+
+  interviews    InterviewSession[]
+  resumes       Resume[]
+}
+
+model Resume {
+  id            String    @id @default(cuid())
+  userId        String
+  fileName      String
+  rawText       String
+  atsScore      Int?
+  extractedSkills String  // JSON-encoded string[]
+  missingSkills   String  // JSON-encoded string[]
+  createdAt     DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+// status values: "IN_PROGRESS" | "COMPLETED" | "ABANDONED"
+// (plain String because SQLite doesn't support Prisma enums; switch back to
+// enum InterviewStatus { IN_PROGRESS COMPLETED ABANDONED } if you move to Postgres)
+model InterviewSession {
+  id            String    @id @default(cuid())
+  userId        String
+  jobRole       String
+  status        String    @default("IN_PROGRESS")
+  difficulty    Int       @default(2) // 1=easy .. 5=hard, adapts as interview progresses
+  currentQIndex Int       @default(0)
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  user          User      @relation(fields: [userId], references: [id])
+  turns         InterviewTurn[]
+  report        InterviewReport?
+}
+
+model InterviewTurn {
+  id            String    @id @default(cuid())
+  sessionId     String
+  questionText  String
+  questionType  String    // "technical" | "behavioral" | "followup" | "coding"
+  answerText    String?
+  answeredAt    DateTime?
+
+  // Per-turn evaluation
+  correctnessScore   Int?   // 0-100
+  grammarScore       Int?
+  confidenceScore    Int?
+  fluencyScore       Int?
+  technicalDepthScore Int?
+  communicationScore Int?
+  feedback           String?
+
+  createdAt     DateTime  @default(now())
+
+  session       InterviewSession @relation(fields: [sessionId], references: [id])
+}
+
+model InterviewReport {
+  id              String   @id @default(cuid())
+  sessionId       String   @unique
+  overallScore    Int
+  strengths       String   // JSON-encoded string[]
+  weaknesses      String   // JSON-encoded string[]
+  improvements    String   // JSON-encoded string[]
+  learningRoadmap String   // JSON-encoded string[]
+  createdAt       DateTime @default(now())
+
+  session         InterviewSession @relation(fields: [sessionId], references: [id])
+}
