@@ -2,14 +2,15 @@
   "name": "ai-interview-coach",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
+ "scripts": {
+    "dev": "cross-env NODE_OPTIONS=--dns-result-order=ipv4first next dev",
     "build": "next build",
     "start": "next start",
+    "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:migrate": "cross-env NODE_OPTIONS=--dns-result-order=ipv4first prisma migrate dev",
     "seed": "node prisma/seed.js"
-  },
+},
   "dependencies": {
     "@prisma/client": "^5.18.0",
     "next": "14.2.5",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "prisma": "^5.18.0",
     "typescript": "^5.5.4",
+    "cross-env": "^7.0.3",
     "@types/node": "^20.14.15",
     "@types/react": "^18.3.3",
     "@types/bcryptjs": "^2.4.6",
